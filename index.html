@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calificación de Méritos y Nota Final - SEP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sep: {
+                            navy: '#0f2942',
+                            slate: '#1e3a5f',
+                            emerald: '#059669'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 10.5pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .tab-panel {
+                display: block !important;
+            }
+            #demeritos-body {
+                display: block !important;
+            }
+            .criteria-drawer {
+                display: none !important;
+            }
+            header.sticky-header {
+                position: static !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- STICKY TOP DASHBOARD -->
+    <header class="sticky-header sticky top-0 z-40 bg-sep-navy text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <!-- Top Title & Quick Actions -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-slate-700/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i class="fa-solid fa-calculator text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">Sistema Educativo Plurinacional (SEP)</span>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight mt-0.5">
+                            Calificación de Méritos (35%) y Examen Escrito (65%)
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" id="btn-load-example" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Cargar Ejemplo (65,29)</span>
+                    </button>
+                    <button type="button" id="btn-save" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer" title="Guarda los datos en este navegador; se recuperan automáticamente al volver a abrir la página">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Guardar</span>
+                    </button>
+                    <button type="button" id="btn-reset-all" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/80 text-slate-200 hover:text-rose-200 border border-slate-600 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reiniciar Todo</span>
+                    </button>
+                    <button type="button" id="btn-print" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Imprimir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Section Counters -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 pt-3">
+                <div data-nav="sec2" class="nav-card cursor-pointer bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 transition">
+                    <div class="text-[11px] text-slate-300 font-medium truncate">II. Estudios/Títulos</div>
+                    <div class="flex items-baseline justify-between mt-0.5">
+                        <span id="hdr-sec2" class="text-base sm:text-lg font-bold text-white">0</span>
+                        <span class="text-[11px] text-slate-400">/ 100</span>
+                    </div>
+                </div>
+
+                <div data-nav="sec3" class="nav-card cursor-pointer bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 transition">
+                    <div class="text-[11px] text-slate-300 font-medium truncate">III. Cond. Personales</div>
+                    <div class="flex items-baseline justify-between mt-0.5">
+                        <span id="hdr-sec3" class="text-base sm:text-lg font-bold text-white">0</span>
+                        <span class="text-[11px] text-slate-400">/ 100</span>
+                    </div>
+                </div>
+
+                <div data-nav="sec4" class="nav-card cursor-pointer bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 transition">
+                    <div class="text-[11px] text-slate-300 font-medium truncate">IV. Tiempo Servicios</div>
+                    <div class="flex items-baseline justify-between mt-0.5">
+                        <span id="hdr-sec4" class="text-base sm:text-lg font-bold text-white">0</span>
+                        <span class="text-[11px] text-slate-400">/ 100</span>
+                    </div>
+                </div>
+
+                <div data-nav="sec5" class="nav-card cursor-pointer bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 transition">
+                    <div class="text-[11px] text-slate-300 font-medium truncate">V. Méritos Generales</div>
+                    <div class="flex items-baseline justify-between mt-0.5">
+                        <span id="hdr-sec5" class="text-base sm:text-lg font-bold text-white">0</span>
+                        <span class="text-[11px] text-slate-400">/ 100</span>
+                    </div>
+                </div>
+
+                <div id="hdr-demerit-card" class="cursor-pointer bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 transition">
+                    <div class="text-[11px] text-rose-300 font-medium truncate">VI. Deméritos (-)</div>
+                    <div class="flex items-baseline justify-between mt-0.5">
+                        <span id="hdr-demerits" class="text-base sm:text-lg font-bold text-rose-400">-0</span>
+                        <span class="text-[11px] text-slate-400">pts</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/90 border border-emerald-500/40 rounded-lg p-2">
+                    <div class="text-[11px] text-emerald-300 font-semibold truncate">Total Méritos</div>
+                    <div class="flex items-baseline justify-between mt-0.5">
+                        <span id="hdr-merits-total" class="text-base sm:text-lg font-extrabold text-emerald-400">0</span>
+                        <span class="text-[11px] text-slate-300">/ 400</span>
+                    </div>
+                </div>
+
+                <div class="col-span-2 sm:col-span-1 bg-emerald-600/30 border border-emerald-400 rounded-lg p-2">
+                    <div class="text-[11px] text-emerald-200 font-bold uppercase truncate">Nota Final</div>
+                    <div class="flex items-baseline justify-between mt-0.5">
+                        <span id="hdr-final-grade" class="text-lg sm:text-xl font-black text-white">0,00</span>
+                        <span class="text-[11px] text-emerald-200 font-semibold">/ 100</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ALWAYS-VISIBLE IDENTIFICATION & WRITTEN EXAM + LIVE WEIGHTED SCORE RESULT -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 print-card">
+            <!-- Left: Datos de Identificación y Examen Escrito (ONLY Name & Written Exam) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-100">
+                        <div class="w-8 h-8 rounded-lg bg-sep-navy text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user-pen text-sm"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900">Datos de Identificación y Examen Escrito</h2>
+                            <p class="text-xs text-slate-500">Ingrese el nombre y la nota del examen escrito (0 a 100 pts)</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="input-nombre" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Nombre completo del/de la Postulante
+                            </label>
+                            <input type="text" id="input-nombre" placeholder="Ej. Juan Carlos Mamani Quispe" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-sep-navy focus:border-sep-navy outline-none transition">
+                        </div>
+
+                        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+                            <label for="input-examen" class="block text-xs font-bold text-sep-navy uppercase tracking-wide mb-1.5">
+                                Nota de Examen Escrito (sobre 100 puntos)
+                            </label>
+                            <div class="flex items-center gap-3">
+                                <input type="text" inputmode="decimal" id="input-examen" value="0" placeholder="0 a 100" class="w-36 px-3.5 py-2.5 text-lg font-extrabold text-center text-sep-navy bg-white border-2 border-sep-navy/40 rounded-xl focus:ring-2 focus:ring-sep-navy focus:border-sep-navy outline-none">
+                                <div class="text-xs text-slate-600 leading-snug">
+                                    <div>Equivale al <strong>65%</strong> de la nota final.</div>
+                                    <div class="text-sep-navy font-semibold mt-0.5">Aporte: <span id="exam-inline-weighted">0,00</span> pts</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Cálculo automático en tiempo real</span>
+                    <span class="inline-flex items-center gap-1 text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check"></i> Activo</span>
+                </div>
+            </div>
+
+            <!-- Right: RESULTADO FINAL PONDERADO (65% Examen + 35% Méritos) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border-2 border-emerald-600/30 p-5">
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-chart-pie text-sm"></i>
+                        </div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 uppercase tracking-tight">
+                            Resultado Final Ponderado (65% Examen + 35% Méritos)
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Step 1 & Step 2 Breakdown -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+                    <!-- 1. Evaluación (65%) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="text-xs font-extrabold text-sep-navy uppercase mb-1.5">1. Evaluación (65%)</div>
+                        <ul class="text-xs text-slate-700 space-y-1">
+                            <li>• Nota obtenida: <strong id="calc-exam-raw">0</strong> puntos sobre 100.</li>
+                            <li>• Ponderación: <strong>65%</strong>.</li>
+                            <li class="pt-1 border-t border-slate-200 font-bold text-sep-navy">
+                                <span id="calc-exam-formula">0 × 0,65 = 0,00 puntos</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 2. Méritos profesionales (35%) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="text-xs font-extrabold text-emerald-800 uppercase mb-1.5">2. Méritos profesionales (35%)</div>
+                        <ul class="text-xs text-slate-700 space-y-1">
+                            <li>• Puntaje obtenido: <strong id="calc-merits-raw">0 / 400</strong>.</li>
+                            <li>• Porcentaje de méritos: <strong id="calc-merits-pct">0,00%</strong>.</li>
+                            <li>• Ponderación: <strong>35%</strong>.</li>
+                            <li class="pt-1 border-t border-slate-200 font-bold text-emerald-800">
+                                <span id="calc-merits-formula">(0 ÷ 400) × 35 = 0,00 puntos</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 3. NOTA FINAL Table + Callout Banner -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                    <div class="sm:col-span-6 overflow-hidden rounded-xl border border-slate-300">
+                        <div class="bg-slate-100 px-3 py-1.5 text-[11px] font-extrabold text-slate-800 uppercase border-b border-slate-300">
+                            3. Nota Final
+                        </div>
+                        <table class="w-full text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <th class="px-3 py-1.5 text-left font-semibold">Componente</th>
+                                    <th class="px-3 py-1.5 text-right font-semibold">Puntaje ponderado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="px-3 py-1.5 font-medium text-slate-700">Evaluación (65%)</td>
+                                    <td class="px-3 py-1.5 text-right font-bold text-slate-900" id="tbl-weighted-exam">0,00</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-3 py-1.5 font-medium text-slate-700">Méritos (35%)</td>
+                                    <td class="px-3 py-1.5 text-right font-bold text-slate-900" id="tbl-weighted-merits">0,00</td>
+                                </tr>
+                                <tr class="bg-emerald-50 font-extrabold text-emerald-950">
+                                    <td class="px-3 py-2">TOTAL FINAL</td>
+                                    <td class="px-3 py-2 text-right text-sm text-emerald-700" id="tbl-weighted-total">0,00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="sm:col-span-6 bg-gradient-to-br from-sep-navy to-slate-800 text-white rounded-xl p-4 text-center shadow-sm border border-slate-700">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                            TU NOTA FINAL ES:
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                            <span id="banner-final-score">0,00</span> <span class="text-base font-semibold text-slate-300">/ 100</span>
+                        </div>
+                        <div class="mt-1.5 inline-block bg-emerald-500/20 border border-emerald-400/40 rounded-lg px-3 py-1 text-xs font-semibold text-emerald-200">
+                            Resultado: <span id="banner-final-text">0,00</span> puntos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION NAVIGATION TABS -->
+        <nav class="bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-1.5 no-print" aria-label="Secciones de Méritos">
+            <button type="button" data-tab="sec2" class="tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition bg-sep-navy text-white shadow-sm cursor-pointer">
+                <span class="truncate"><i class="fa-solid fa-graduation-cap mr-1.5"></i>II. Estudios y Títulos</span>
+                <span id="tab-badge-sec2" class="ml-2 px-2 py-0.5 rounded-full text-xs bg-white/20 text-white">0/100</span>
+            </button>
+            <button type="button" data-tab="sec3" class="tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100 cursor-pointer">
+                <span class="truncate"><i class="fa-solid fa-user-check mr-1.5"></i>III. Cond. Personales</span>
+                <span id="tab-badge-sec3" class="ml-2 px-2 py-0.5 rounded-full text-xs bg-slate-200 text-slate-700">0/100</span>
+            </button>
+            <button type="button" data-tab="sec4" class="tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100 cursor-pointer">
+                <span class="truncate"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i>IV. Tiempo Servicios</span>
+                <span id="tab-badge-sec4" class="ml-2 px-2 py-0.5 rounded-full text-xs bg-slate-200 text-slate-700">0/100</span>
+            </button>
+            <button type="button" data-tab="sec5" class="tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100 cursor-pointer">
+                <span class="truncate"><i class="fa-solid fa-award mr-1.5"></i>V. Méritos Generales</span>
+                <span id="tab-badge-sec5" class="ml-2 px-2 py-0.5 rounded-full text-xs bg-slate-200 text-slate-700">0/100</span>
+            </button>
+        </nav>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN II. ESTUDIOS Y TÍTULOS (HASTA 100 PUNTOS)                   -->
+        <!-- =================================================================== -->
+        <section id="panel-sec2" class="tab-panel space-y-4">
+            <div class="bg-sep-navy text-white rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 print-card">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sección II • Máximo 100 Puntos</span>
+                    <h2 class="text-lg sm:text-xl font-bold">II. Estudios y Títulos: Puntajes</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Puntaje máximo de la sección topado oficialmente a <strong>100 puntos</strong>.</p>
+                </div>
+                <div class="bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-right shrink-0">
+                    <div class="text-[11px] text-slate-300">Subtotal Sección II</div>
+                    <div class="text-2xl font-extrabold text-emerald-400"><span id="sub-sec2">0</span> <span class="text-sm font-normal text-slate-300">/ 100 pts</span></div>
+                    <div id="cap-note-sec2" class="hidden text-[11px] text-amber-300">Suma bruta: <span id="raw-sec2">0</span> pts (topado a 100)</div>
+                </div>
+            </div>
+
+            <!-- N° 1 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 1</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Diploma de Bachiller</h3>
+                        </div>
+                        <button type="button" data-crit="crit-2-1" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-2-1" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Documento original y fotocopia del Diploma de Bachiller, Certificado Supletorio o Fotocopia Legalizada (5 puntos).
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 self-end sm:self-center">
+                        <label class="flex items-center gap-2.5 cursor-pointer bg-slate-50 hover:bg-emerald-50 border border-slate-200 px-3.5 py-2 rounded-lg transition">
+                            <input type="checkbox" id="s2_r1" class="w-4 h-4 text-emerald-600 rounded">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-700">Presenta Diploma (5 pts)</span>
+                        </label>
+                        <span id="badge-s2-r1" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm whitespace-nowrap">0 / 5 pts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 2 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 2</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Título Profesional de maestra o maestro</h3>
+                        </div>
+                        <button type="button" data-crit="crit-2-2" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-2-2" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Documento original y copia de: Título en Provisión Nacional o Título Profesional de maestra o maestro normalista; Título de maestra/o con grado de Licenciatura de la ESFM, Formación Inicial (desde 2014); Título Profesional homologado por el ME; Título o Certificado Supletorio de Título en Provisión Nacional (20 pts); o Resolución Ministerial de Titular por Antigüedad (10 pts).
+                        </div>
+                    </div>
+                    <span id="badge-s2-r2" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 20 pts</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="radio" name="s2_r2" value="0" checked class="mt-0.5 text-emerald-600">
+                        <span class="text-xs text-slate-600">Ninguno / No presenta (0 pts)</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="radio" name="s2_r2" value="10" class="mt-0.5 text-emerald-600">
+                        <span class="text-xs font-medium text-slate-800">Resolución Ministerial de Titular por Antigüedad <strong>(10 pts)</strong></span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="radio" name="s2_r2" value="20" class="mt-0.5 text-emerald-600">
+                        <span class="text-xs font-medium text-slate-800">Título Profesional / Lic. ESFM (desde 2014) / Homologado ME / Supletorio <strong>(20 pts)</strong></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- N° 3 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 3</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Cursos de Capacitación con valor curricular (2010–2026, ≥ 24 hrs académicas)</h3>
+                        </div>
+                        <button type="button" data-crit="crit-2-3" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-2-3" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                            <p>• Certificados válidos emitidos (con firma y sellos oficiales) entre <strong>2010 y 2026</strong>, pertinentes al cargo que postula.</p>
+                            <p>• Organizados por: Ministerio de Educación, Viceministerios, Institutos Técnicos Tecnológicos y Artísticos (DDE), ESFM, UP, UNEFCO y Confederaciones de maestros.</p>
+                            <p>• Duración igual o mayor a <strong>24 horas académicas</strong> (1 pt por certificado, máximo 5 pts).</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 self-end sm:self-center">
+                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+                            <label for="s2_r3" class="text-xs font-semibold text-slate-700">Cantidad (1 pt c/u):</label>
+                            <input type="number" id="s2_r3" min="0" max="5" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                        </div>
+                        <span id="badge-s2-r3" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm whitespace-nowrap">0 / 5 pts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 4 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 4</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Título con grado académico de Licenciatura en áreas educativas y/o relacionadas al cargo</h3>
+                        </div>
+                        <button type="button" data-crit="crit-2-4" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-2-4" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Otorgado por el Sistema Universitario Boliviano o por el Ministerio de Educación (Universidades privadas legalmente establecidas): Ciencias de la Educación, Educación Especial, Pedagogía, Administración Educativa, Gerencia Educativa, Administración de Empresas, Derecho u otros afines (15 pts), o Título con grado de Licenciatura del PROFOCOM (20 pts).
+                        </div>
+                    </div>
+                    <span id="badge-s2-r4" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 20 pts</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="radio" name="s2_r4" value="0" checked class="mt-0.5 text-emerald-600">
+                        <span class="text-xs text-slate-600">Ninguno / No presenta (0 pts)</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="radio" name="s2_r4" value="15" class="mt-0.5 text-emerald-600">
+                        <span class="text-xs font-medium text-slate-800">Licenciatura Universitaria en áreas educativas / afines <strong>(15 pts)</strong></span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="radio" name="s2_r4" value="20" class="mt-0.5 text-emerald-600">
+                        <span class="text-xs font-medium text-slate-800">Título con grado de Licenciatura del PROFOCOM <strong>(20 pts)</strong></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- N° 5 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 5</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Diplomado o Especialidad en área administrativa, pedagógica, curricular u otras del ámbito educativo</h3>
+                        </div>
+                        <button type="button" data-crit="crit-2-5" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-2-5" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            5 puntos por Diplomado en gestión administrativa, gestión educativa, planificación o gestión pedagógica, gestión curricular. 10 puntos por Especialidad en área administrativa, pedagógica, curricular u otras del ámbito educativo (tope máximo del requisito: 10 puntos).
+                        </div>
+                    </div>
+                    <span id="badge-s2-r5" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 10 pts</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Diplomados</div>
+                            <div class="text-[11px] text-slate-500">5 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s2_r5_dip" min="0" max="10" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Especialidad</div>
+                            <div class="text-[11px] text-slate-500">10 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s2_r5_esp" min="0" max="10" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 6 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 6</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Maestría en Gestión Educativa, Administración Educativa u otra similar relacionada con el cargo</h3>
+                        </div>
+                        <button type="button" data-crit="crit-2-6" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-2-6" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Maestría realizada en universidad pública o privada establecida legalmente (15 pts), o Maestría realizada en Universidad Pedagógica (20 pts).
+                        </div>
+                    </div>
+                    <span id="badge-s2-r6" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 20 pts</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="radio" name="s2_r6" value="0" checked class="mt-0.5 text-emerald-600">
+                        <span class="text-xs text-slate-600">Ninguno / No presenta (0 pts)</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="radio" name="s2_r6" value="15" class="mt-0.5 text-emerald-600">
+                        <span class="text-xs font-medium text-slate-800">Maestría en Universidad pública o privada <strong>(15 pts)</strong></span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="radio" name="s2_r6" value="20" class="mt-0.5 text-emerald-600">
+                        <span class="text-xs font-medium text-slate-800">Maestría en Universidad Pedagógica <strong>(20 pts)</strong></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- N° 7 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 7</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Doctorado en Ciencias de la Educación, pedagogía u otro relacionado al cargo</h3>
+                        </div>
+                        <button type="button" data-crit="crit-2-7" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-2-7" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Doctorado realizado en Universidad pública o privada establecida legalmente (20 pts).
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 self-end sm:self-center">
+                        <label class="flex items-center gap-2.5 cursor-pointer bg-slate-50 hover:bg-emerald-50 border border-slate-200 px-3.5 py-2 rounded-lg transition">
+                            <input type="checkbox" id="s2_r7" class="w-4 h-4 text-emerald-600 rounded">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-700">Presenta Doctorado (20 pts)</span>
+                        </label>
+                        <span id="badge-s2-r7" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm whitespace-nowrap">0 / 20 pts</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN III. CONDICIONES PERSONALES (HASTA 100 PUNTOS)              -->
+        <!-- =================================================================== -->
+        <section id="panel-sec3" class="tab-panel hidden space-y-4">
+            <div class="bg-sep-navy text-white rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 print-card">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sección III • Máximo 100 Puntos</span>
+                    <h2 class="text-lg sm:text-xl font-bold">III. Condiciones Personales (Hasta 100 Puntos)</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Hoja de Concepto / Evaluación Desempeño, participación en encuentros, facilitación y voluntariado.</p>
+                </div>
+                <div class="bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-right shrink-0">
+                    <div class="text-[11px] text-slate-300">Subtotal Sección III</div>
+                    <div class="text-2xl font-extrabold text-emerald-400"><span id="sub-sec3">0</span> <span class="text-sm font-normal text-slate-300">/ 100 pts</span></div>
+                </div>
+            </div>
+
+            <!-- N° 1 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 1</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Hoja de Concepto / Evaluación de Desempeño ESFM-UA / Ficha R.M. 1033/2023</h3>
+                        </div>
+                        <button type="button" data-crit="crit-3-1" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-3-1" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                            <p>• <strong>Hoja de Concepto:</strong> 5 subcriterios de 10 puntos cada uno (máximo 50 pts).</p>
+                            <p>• <strong>ESFM/UA y Autoridades (R.M. 1033/2023):</strong> Promedio de gestiones 2025 y 2026 ponderado a 50 puntos.</p>
+                            <p>• <strong>Regla Gestión 2026:</strong> Si dejó de trabajar en el SEP durante la gestión 2026 (con documento que lo acredite), se toma únicamente la gestión 2025 y alcanza sólo al <strong>50%</strong> del puntaje asignado en 2025.</p>
+                        </div>
+                    </div>
+                    <span id="badge-s3-r1" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 50 pts</span>
+                </div>
+
+                <!-- Mode Switch -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                    <label class="flex items-center gap-2.5 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+                        <input type="radio" name="s3_r1_mode" value="hoja" checked class="text-emerald-600">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Hoja de Concepto (5 subcriterios)</div>
+                            <div class="text-[11px] text-slate-500">Hasta 10 pts por cada subcriterio (Máx. 50 pts)</div>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+                        <input type="radio" name="s3_r1_mode" value="ponderado" class="text-emerald-600">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Eval. Desempeño ESFM/UA o Ficha R.M. 1033/2023</div>
+                            <div class="text-[11px] text-slate-500">Promedio 2025–2026 ponderado a 50 pts</div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Hoja de Concepto 5 subcriteria -->
+                <div id="s3-box-hoja" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-700">1. Asistencia, puntualidad y disciplina en cumplimiento de deberes docentes (0–10)</span>
+                        <input type="number" id="s3_r1_i1" min="0" max="10" step="0.5" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-700">2. Rasgos positivos de personalidad y carácter, simpatía y cordialidad (0–10)</span>
+                        <input type="number" id="s3_r1_i2" min="0" max="10" step="0.5" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-700">3. Ascendencia moral y disposición de ánimo estimulante para estudiantes (0–10)</span>
+                        <input type="number" id="s3_r1_i3" min="0" max="10" step="0.5" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-700">4. Interés por perfeccionar su preparación técnica y cultural (0–10)</span>
+                        <input type="number" id="s3_r1_i4" min="0" max="10" step="0.5" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200 md:col-span-2">
+                        <span class="text-xs text-slate-700">5. Iniciativa en beneficio del mejoramiento de la educación (0–10)</span>
+                        <input type="number" id="s3_r1_i5" min="0" max="10" step="0.5" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded">
+                    </div>
+                </div>
+
+                <!-- Ponderado 2025/2026 -->
+                <div id="s3-box-ponderado" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <label for="s3_r1_scale" class="block text-[11px] font-bold text-slate-600 mb-1">Escala del Documento</label>
+                        <select id="s3_r1_scale" class="w-full px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded bg-white">
+                            <option value="100">Sobre 100 pts (ponderar a 50)</option>
+                            <option value="50">Sobre 50 pts (directo)</option>
+                        </select>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <label for="s3_r1_g2025" class="block text-[11px] font-bold text-slate-600 mb-1">Puntaje Gestión 2025</label>
+                        <input type="number" id="s3_r1_g2025" min="0" max="100" step="0.1" value="0" class="w-full px-2.5 py-1 text-sm font-bold border border-slate-300 rounded">
+                    </div>
+                    <div id="wrap-g2026" class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <label for="s3_r1_g2026" class="block text-[11px] font-bold text-slate-600 mb-1">Puntaje Gestión 2026</label>
+                        <input type="number" id="s3_r1_g2026" min="0" max="100" step="0.1" value="0" class="w-full px-2.5 py-1 text-sm font-bold border border-slate-300 rounded">
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label class="flex items-start sm:items-center gap-2.5 cursor-pointer bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+                        <input type="checkbox" id="s3_r1_left2026" class="mt-0.5 sm:mt-0 w-4 h-4 text-amber-600 rounded">
+                        <span class="text-xs text-amber-900 font-medium">Dejó de trabajar en el SEP durante la gestión 2026 con respaldo (se toma únicamente 2025 al <strong>50%</strong>).</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- N° 2 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 2</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Participación en encuentros, reuniones pedagógicas y sindicales, en comisiones de importancia educativa</h3>
+                        </div>
+                        <button type="button" data-crit="crit-3-2" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-3-2" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Simposios, jornadas o encuentros pedagógicos, conversatorios y reuniones sindicales emitidas por el ME, Direcciones Departamentales y Confederaciones de Maestros (Departamental: 1 pt c/u; Nacional: 2 pts c/u; Máximo 10 pts).
+                        </div>
+                    </div>
+                    <span id="badge-s3-r2" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 10 pts</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Evento departamental</div>
+                            <div class="text-[11px] text-slate-500">1 punto c/u</div>
+                        </div>
+                        <input type="number" id="s3_r2_dep" min="0" max="20" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Evento nacional</div>
+                            <div class="text-[11px] text-slate-500">2 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s3_r2_nac" min="0" max="20" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 3 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 3</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Asistencia a encuentros o reuniones pedagógicas y/o sindicales de alcance internacional</h3>
+                        </div>
+                        <button type="button" data-crit="crit-3-3" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-3-3" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Certificados acreditados por el Ministerio de Educación, Confederaciones de Maestros u organizadores internacionales con firmas respectivas (2 pts c/u, máximo 10 pts).
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 self-end sm:self-center">
+                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+                            <label for="s3_r3" class="text-xs font-semibold text-slate-700">Eventos Int. (2 pts c/u):</label>
+                            <input type="number" id="s3_r3" min="0" max="20" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                        </div>
+                        <span id="badge-s3-r3" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm whitespace-nowrap">0 / 10 pts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 4 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 4</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Por desempeño de cátedra, expositor o facilitador en cursos nacionales</h3>
+                        </div>
+                        <button type="button" data-crit="crit-3-4" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-3-4" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Cursos nacionales de capacitación y especialización pedagógica organizados por el Ministerio de Educación y Confederaciones de maestros, en carácter de invitado y fuera de sus funciones laborales (2 pts c/u, máximo 10 pts).
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 self-end sm:self-center">
+                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+                            <label for="s3_r4" class="text-xs font-semibold text-slate-700">Cantidad (2 pts c/u):</label>
+                            <input type="number" id="s3_r4" min="0" max="20" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                        </div>
+                        <span id="badge-s3-r4" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm whitespace-nowrap">0 / 10 pts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 5 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 5</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Alfabetización y/o Post-alfabetización voluntaria (RM 143/2007 y DS 1318) / Voluntariado educación en casa discapacidad</h3>
+                        </div>
+                        <button type="button" data-crit="crit-3-5" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-3-5" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                            <p>• <strong>Facilitador alfabetización:</strong> 2 pers = 1 pt, 10 pers = 5 pts, 20 pers = 10 pts, 30 pers = 15 pts, 40 pers = 20 pts.</p>
+                            <p>• <strong>Post-alfabetización (RM 143/2007):</strong> 10 pts (o 20 pts si el certificado explícito lo establece).</p>
+                            <p>• <strong>Voluntario educación en casa para personas con discapacidad grave y muy grave:</strong> 2 personas atendidas = 10 pts (tope máximo del requisito: 20 pts).</p>
+                        </div>
+                    </div>
+                    <span id="badge-s3-r5" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 20 pts</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                        <label for="s3_r5_alf" class="block text-xs font-bold text-slate-800 mb-1.5">Alfabetización / Post-Alfabetización (RM 143/2007 y DS 1318)</label>
+                        <select id="s3_r5_alf" class="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                            <option value="0">Ninguno / No presenta (0 pts)</option>
+                            <option value="1">Facilitador Alfabetización: 2 personas (1 pt)</option>
+                            <option value="5">Facilitador Alfabetización: 10 personas (5 pts)</option>
+                            <option value="10">Facilitador Alfabetización: 20 pers. / Post-Alfabetización RM 143/2007 (10 pts)</option>
+                            <option value="15">Facilitador Alfabetización: 30 personas (15 pts)</option>
+                            <option value="20">Facilitador Alfabetización: 40 personas / Post-Alfabetización (20 pts)</option>
+                        </select>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 flex items-center">
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                            <input type="checkbox" id="s3_r5_vol" class="mt-0.5 w-4 h-4 text-emerald-600 rounded">
+                            <span class="text-xs text-slate-800 font-medium">Voluntario Programa Educación Socio Comunitaria en Casa (Discapacidad Grave/Muy Grave — 2 personas: <strong>10 pts</strong>)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN IV. TIEMPO DE SERVICIOS EN EL SEP (HASTA 100 PUNTOS)        -->
+        <!-- =================================================================== -->
+        <section id="panel-sec4" class="tab-panel hidden space-y-4">
+            <div class="bg-sep-navy text-white rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 print-card">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sección IV • Máximo 100 Puntos</span>
+                    <h2 class="text-lg sm:text-xl font-bold">IV. Tiempo de Servicios en el Sistema Educativo Plurinacional</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">4 puntos por año de servicio y 1 punto por trimestre de trabajo (hasta 100 puntos).</p>
+                </div>
+                <div class="bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-right shrink-0">
+                    <div class="text-[11px] text-slate-300">Subtotal Sección IV</div>
+                    <div class="text-2xl font-extrabold text-emerald-400"><span id="sub-sec4">0</span> <span class="text-sm font-normal text-slate-300">/ 100 pts</span></div>
+                </div>
+            </div>
+
+            <!-- N° 1 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 1</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tiempo de servicios en el SEP</h3>
+                        </div>
+                        <button type="button" data-crit="crit-4-1" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-4-1" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                            <p>• "Certificación de años de servicio por cargo en Planillas de Haberes del SEP" (ugpsep.minedu.gob.bo) o Certificado emitido por el Ministerio de Economía y Finanzas Públicas.</p>
+                            <p>• Años de provincia en frontera: Resolución Administrativa de reconocimiento de años dobles en frontera, emitida por la DDE.</p>
+                        </div>
+                    </div>
+                    <span id="badge-s4-r1" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 100 pts</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="s4_years" class="text-xs font-bold text-slate-800">Años de servicio</label>
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">4 pts / año</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mb-2.5">Años completos en el SEP</p>
+                        <input type="number" id="s4_years" min="0" max="50" value="0" class="w-full px-3 py-2 text-center font-bold text-base border border-slate-300 rounded-lg bg-white">
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="s4_quarters" class="text-xs font-bold text-slate-800">Trimestres de trabajo</label>
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">1 pt / trim.</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mb-2.5">Trimestres adicionales (0 a 3)</p>
+                        <input type="number" id="s4_quarters" min="0" max="3" value="0" class="w-full px-3 py-2 text-center font-bold text-base border border-slate-300 rounded-lg bg-white">
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="s4_border" class="text-xs font-bold text-slate-800">Años dobles en frontera</label>
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">4 pts / año</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mb-2.5">Años adicionales con R.A. DDE</p>
+                        <input type="number" id="s4_border" min="0" max="30" value="0" class="w-full px-3 py-2 text-center font-bold text-base border border-slate-300 rounded-lg bg-white">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN V. MÉRITOS GENERALES (HASTA 100 PUNTOS)                     -->
+        <!-- =================================================================== -->
+        <section id="panel-sec5" class="tab-panel hidden space-y-4">
+            <div class="bg-sep-navy text-white rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 print-card">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sección V • Máximo 100 Puntos</span>
+                    <h2 class="text-lg sm:text-xl font-bold">V. Méritos Generales (Hasta 100 Puntos)</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Publicaciones, libros, revistas, funciones públicas, premios, fundaciones y cargos jerárquicos.</p>
+                </div>
+                <div class="bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 text-right shrink-0">
+                    <div class="text-[11px] text-slate-300">Subtotal Sección V</div>
+                    <div class="text-2xl font-extrabold text-emerald-400"><span id="sub-sec5">0</span> <span class="text-sm font-normal text-slate-300">/ 100 pts</span></div>
+                </div>
+            </div>
+
+            <!-- N° 1 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 1</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Artículos de importancia, estudios sobre temas pedagógicos y científicos</h3>
+                        </div>
+                        <button type="button" data-crit="crit-5-1" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-5-1" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            En página de opinión de circulación departamental (3 pts c/u) o nacional / artículos indexados en repositorios digitales reconocidos (6 pts c/u). No válidos en blogs, redes sociales ni espacios pagados (Máximo 12 pts).
+                        </div>
+                    </div>
+                    <span id="badge-s5-r1" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 12 pts</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Alcance departamental</div>
+                            <div class="text-[11px] text-slate-500">3 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r1_dep" min="0" max="10" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Alcance nacional o indexado en repositorios</div>
+                            <div class="text-[11px] text-slate-500">6 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r1_nac" min="0" max="10" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 2 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 2</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Libros editados impresos con Depósito Legal o inéditos certificados por SENAPI</h3>
+                        </div>
+                        <button type="button" data-crit="crit-5-2" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-5-2" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Libro editado impreso con Depósito Legal (7 pts c/u, coautoría válida hasta 3 personas). Libro inédito certificado por SENAPI (3 pts c/u). No válidos memorias, cancioneros, tesis ni trabajos curriculares (Máximo 21 pts).
+                        </div>
+                    </div>
+                    <span id="badge-s5-r2" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 21 pts</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Libro editado impreso con Depósito Legal</div>
+                            <div class="text-[11px] text-slate-500">7 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r2_edit" min="0" max="10" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Libro inédito SENAPI</div>
+                            <div class="text-[11px] text-slate-500">3 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r2_ined" min="0" max="10" value="0" class="w-16 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 3 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 3</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Fundación y/o dirección de publicaciones de importancia</h3>
+                        </div>
+                        <button type="button" data-crit="crit-5-3" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-5-3" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Acta de Fundación notariada, Depósito Legal y al menos 3 números consecutivos publicados de revista educativa a nivel nacional o departamental (Fundación: 3 pts; Dirección: 2 pts; Máximo 5 pts).
+                        </div>
+                    </div>
+                    <span id="badge-s5-r3" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 5 pts</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 cursor-pointer">
+                        <input type="checkbox" id="s5_r3_fund" class="w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-bold text-slate-800">Fundación de revista educativa (3 pts)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 cursor-pointer">
+                        <input type="checkbox" id="s5_r3_dir" class="w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-bold text-slate-800">Dirección de revista educativa (2 pts)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- N° 4 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 4</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Desempeño de funciones públicas destacadas</h3>
+                        </div>
+                        <button type="button" data-crit="crit-5-4" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-5-4" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Representantes elegidos en procesos electorales del TEP: Local/Departamental (5 pts), Nacional (10 pts). Jurado electoral, empadronador y censal (5 pts). Máximo 10 pts.
+                        </div>
+                    </div>
+                    <span id="badge-s5-r4" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 10 pts</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 cursor-pointer">
+                        <input type="checkbox" id="s5_r4_loc" class="w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-bold text-slate-800">Representante TEP Local / Departamental (5 pts)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 cursor-pointer">
+                        <input type="checkbox" id="s5_r4_nac" class="w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-bold text-slate-800">Representante TEP Nacional (10 pts)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 cursor-pointer">
+                        <input type="checkbox" id="s5_r4_jur" class="w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-bold text-slate-800">Jurado electoral / Empadronador / Censal (5 pts)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- N° 5 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 5</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Premios y distinciones honoríficas en concursos científicos y culturales</h3>
+                        </div>
+                        <button type="button" data-crit="crit-5-5" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-5-5" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Eventos oficiales únicamente para el primer, segundo y tercer lugar: Internacional o Nacional (12 pts), Departamental (6 pts), Municipal (4 pts). Máximo 12 pts.
+                        </div>
+                    </div>
+                    <span id="badge-s5-r5" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 12 pts</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Internacional / Nacional</div>
+                            <div class="text-[11px] text-slate-500">12 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r5_nac" min="0" max="5" value="0" class="w-14 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Departamental</div>
+                            <div class="text-[11px] text-slate-500">6 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r5_dep" min="0" max="5" value="0" class="w-14 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Municipal</div>
+                            <div class="text-[11px] text-slate-500">4 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r5_mun" min="0" max="5" value="0" class="w-14 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 6 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 6</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Fundar y sostener cursos, niveles o Unidades Educativas / Centros bajo aprobación oficial</h3>
+                        </div>
+                        <button type="button" data-crit="crit-5-6" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-5-6" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Acta de Fundación, Certificado RUE y Resolución Administrativa: Unidad Educativa / CEA / CEE (10 pts), Nivel (5 pts), Curso / Grado (2 pts). Máximo 10 pts.
+                        </div>
+                    </div>
+                    <span id="badge-s5-r6" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 10 pts</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Unidad Educativa / CEA / CEE</div>
+                            <div class="text-[11px] text-slate-500">10 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r6_ue" min="0" max="5" value="0" class="w-14 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Nivel</div>
+                            <div class="text-[11px] text-slate-500">5 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r6_niv" min="0" max="5" value="0" class="w-14 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Curso / Grado</div>
+                            <div class="text-[11px] text-slate-500">2 puntos c/u</div>
+                        </div>
+                        <input type="number" id="s5_r6_cur" min="0" max="10" value="0" class="w-14 px-2 py-1 text-center font-bold text-sm border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- N° 7 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sep-navy text-white font-bold text-xs">N° 7</span>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Desempeño de funciones jerárquicas en calidad de institucionalizado</h3>
+                        </div>
+                        <button type="button" data-crit="crit-5-7" class="crit-toggle mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sep-slate hover:text-emerald-700 no-print cursor-pointer">
+                            <i class="fa-solid fa-circle-info"></i> Ver criterios de evaluación
+                        </button>
+                        <div id="crit-5-7" class="criteria-drawer hidden mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            Escala oficial del requisito N° 7 (máximo 30 puntos según cargo jerárquico institucionalizado).
+                        </div>
+                    </div>
+                    <span id="badge-s5-r7" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-xs sm:text-sm self-end sm:self-start whitespace-nowrap">0 / 30 pts</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-2">Marque todos los cargos desempeñados; los puntajes son sumativos (2 + 4 + 6 + 8 + 10 = 30 pts máximo).</p>
+                <div class="space-y-2">
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="checkbox" id="s5_r7_2" class="mt-0.5 w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-medium text-slate-800">Director/a de Núcleo, Unidad Educativa o Centro de Educación • Docente ESFM/UA <strong>(2 pts)</strong></span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="checkbox" id="s5_r7_4" class="mt-0.5 w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-medium text-slate-800">Director Distrital • Director Académico/Administrativo ESFM o Coord. UA • Dir. Académico/Administrativo Institutos <strong>(4 pts)</strong></span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="checkbox" id="s5_r7_6" class="mt-0.5 w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-medium text-slate-800">Director General de ESFM o Rector de Institutos Técnicos, Tecnológicos o Formación Artística <strong>(6 pts)</strong></span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="checkbox" id="s5_r7_8" class="mt-0.5 w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-medium text-slate-800">Subdirector de Educación <strong>(8 pts)</strong></span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-emerald-50/60 cursor-pointer">
+                        <input type="checkbox" id="s5_r7_10" class="mt-0.5 w-4 h-4 text-emerald-600 rounded">
+                        <span class="text-xs font-bold text-slate-900">Director Departamental de Educación <strong>(10 pts)</strong></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECCIÓN VI. DEMÉRITOS                                               -->
+        <!-- =================================================================== -->
+        <section id="section-demeritos" class="bg-white rounded-xl shadow-sm border border-rose-200 overflow-hidden print-card">
+            <div id="demeritos-header" class="px-5 py-3.5 bg-rose-50 border-b border-rose-200 flex items-center justify-between cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-rose-950">VI. Deméritos (Descuento sobre el total de méritos)</h2>
+                        <p class="text-xs text-rose-700">Haga clic aquí para desplegar los 5 rubros de deméritos según sanción ejecutoriada.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-extrabold text-rose-700 bg-white border border-rose-200 px-2.5 py-1 rounded-lg">-<span id="sub-demerits">0</span> pts</span>
+                    <i id="demeritos-chevron" class="fa-solid fa-chevron-down text-rose-700 transition-transform no-print"></i>
+                </div>
+            </div>
+
+            <div id="demeritos-body" class="hidden p-5 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- N° 1 -->
+                    <div class="bg-rose-50/40 border border-rose-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="px-2 py-0.5 rounded bg-rose-700 text-white font-bold text-xs">N° 1</span>
+                                <h4 class="font-bold text-xs text-slate-900">Faltas de asistencia</h4>
+                            </div>
+                            <ul class="text-[11px] text-slate-600 space-y-0.5 mb-3 list-disc pl-4">
+                                <li>Atrasos frecuentes durante el año (1–5)</li>
+                                <li>Faltas injustificadas frecuentes (1–10)</li>
+                                <li>Incumplimiento de comisiones (1–10)</li>
+                                <li>Abandono de funciones (1–20)</li>
+                            </ul>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-rose-200">
+                            <label for="dem_1" class="text-xs font-bold text-rose-900">Descuento (pts):</label>
+                            <input type="number" id="dem_1" min="0" max="45" value="0" class="w-20 px-2 py-1 text-center font-bold text-sm text-rose-700 border border-rose-300 rounded bg-white">
+                        </div>
+                    </div>
+
+                    <!-- N° 2 -->
+                    <div class="bg-rose-50/40 border border-rose-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="px-2 py-0.5 rounded bg-rose-700 text-white font-bold text-xs">N° 2</span>
+                                <h4 class="font-bold text-xs text-slate-900">Faltas de comportamiento</h4>
+                            </div>
+                            <ul class="text-[11px] text-slate-600 space-y-0.5 mb-3 list-disc pl-4">
+                                <li>Indisciplina reiterada y manifiesta (1–10)</li>
+                                <li>Actos de inmoralidad (1–20)</li>
+                                <li>Conflictos con compañeros (1–5)</li>
+                                <li>Malversación / deterioro equipos (1–10)</li>
+                            </ul>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-rose-200">
+                            <label for="dem_2" class="text-xs font-bold text-rose-900">Descuento (pts):</label>
+                            <input type="number" id="dem_2" min="0" max="45" value="0" class="w-20 px-2 py-1 text-center font-bold text-sm text-rose-700 border border-rose-300 rounded bg-white">
+                        </div>
+                    </div>
+
+                    <!-- N° 3 -->
+                    <div class="bg-rose-50/40 border border-rose-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="px-2 py-0.5 rounded bg-rose-700 text-white font-bold text-xs">N° 3</span>
+                                <h4 class="font-bold text-xs text-slate-900">Faltas de rendimiento</h4>
+                            </div>
+                            <ul class="text-[11px] text-slate-600 space-y-0.5 mb-3 list-disc pl-4">
+                                <li>Deficiencias manifiestas para el cargo (5–10)</li>
+                                <li>&gt;30% de reprobados en el curso (1–5)</li>
+                                <li>Omisión de registros/planes (1–10)</li>
+                                <li>Resistencia a normas técnicas (1–10)</li>
+                            </ul>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-rose-200">
+                            <label for="dem_3" class="text-xs font-bold text-rose-900">Descuento (pts):</label>
+                            <input type="number" id="dem_3" min="0" max="35" value="0" class="w-20 px-2 py-1 text-center font-bold text-sm text-rose-700 border border-rose-300 rounded bg-white">
+                        </div>
+                    </div>
+
+                    <!-- N° 4 -->
+                    <div class="bg-rose-50/40 border border-rose-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="px-2 py-0.5 rounded bg-rose-700 text-white font-bold text-xs">N° 4</span>
+                                <h4 class="font-bold text-xs text-slate-900">Abusos contra estudiantes y docentes</h4>
+                            </div>
+                            <ul class="text-[11px] text-slate-600 space-y-0.5 mb-3 list-disc pl-4">
+                                <li>Castigos corporales / vejaciones graves (1–20)</li>
+                                <li>Deserción de alumnos &gt;20% (1–10)</li>
+                                <li>Explotación / servicios indebidos (1–10)</li>
+                                <li>Instigación inmoral a estudiantes (1–15)</li>
+                            </ul>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-rose-200">
+                            <label for="dem_4" class="text-xs font-bold text-rose-900">Descuento (pts):</label>
+                            <input type="number" id="dem_4" min="0" max="55" value="0" class="w-20 px-2 py-1 text-center font-bold text-sm text-rose-700 border border-rose-300 rounded bg-white">
+                        </div>
+                    </div>
+
+                    <!-- N° 5 -->
+                    <div class="bg-rose-50/40 border border-rose-200 rounded-xl p-3.5 flex flex-col justify-between md:col-span-2">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="px-2 py-0.5 rounded bg-rose-700 text-white font-bold text-xs">N° 5</span>
+                                <h4 class="font-bold text-xs text-slate-900">Fallos en procesos escolares</h4>
+                            </div>
+                            <p class="text-[11px] text-slate-600 mb-3">
+                                Pérdida de puntos en el Escalafón • Descenso de categoría docente • Suspensión temporal (5–10 pts) • Retiro definitivo (según sentencia).
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-rose-200">
+                            <label for="dem_5" class="text-xs font-bold text-rose-900">Descuento según fallo/sanción (pts):</label>
+                            <input type="number" id="dem_5" min="0" max="100" value="0" class="w-20 px-2 py-1 text-center font-bold text-sm text-rose-700 border border-rose-300 rounded bg-white">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONSOLIDATED SUMMARY TABLE -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 print-card">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-sep-navy mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-table-list"></i> Resumen General de Méritos (Sobre 400 Puntos)
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-800">
+                            <th class="border border-slate-300 px-3 py-2 text-left">Sección</th>
+                            <th class="border border-slate-300 px-3 py-2 text-center w-28">Máximo</th>
+                            <th class="border border-slate-300 px-3 py-2 text-center w-32">Puntaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-slate-300 px-3 py-2 font-medium">II. Estudios y Títulos</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center">100 pts</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center font-bold text-emerald-700" id="sum-tbl-sec2">0</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 px-3 py-2 font-medium">III. Condiciones Personales</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center">100 pts</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center font-bold text-emerald-700" id="sum-tbl-sec3">0</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 px-3 py-2 font-medium">IV. Tiempo de Servicios en el SEP</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center">100 pts</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center font-bold text-emerald-700" id="sum-tbl-sec4">0</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 px-3 py-2 font-medium">V. Méritos Generales</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center">100 pts</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center font-bold text-emerald-700" id="sum-tbl-sec5">0</td>
+                        </tr>
+                        <tr class="text-rose-700">
+                            <td class="border border-slate-300 px-3 py-2 font-medium">VI. Deméritos (-)</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center">Sanción</td>
+                            <td class="border border-slate-300 px-3 py-2 text-center font-bold" id="sum-tbl-demerits">-0</td>
+                        </tr>
+                        <tr class="bg-sep-navy text-white font-bold">
+                            <td class="border border-slate-300 px-3 py-2.5">PUNTAJE TOTAL DE MÉRITOS (BASE 35%)</td>
+                            <td class="border border-slate-300 px-3 py-2.5 text-center">400 pts</td>
+                            <td class="border border-slate-300 px-3 py-2.5 text-center text-emerald-300 text-base" id="sum-tbl-merits">0 / 400</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Save / restore notification -->
+    <div id="save-toast" role="status" aria-live="polite" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-lg transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+
+    <!-- VANILLA JAVASCRIPT ENGINE (CLEAN, SELF-CONTAINED, ZERO ESCAPE ISSUES) -->
+    <script>
+        (function () {
+            "use strict";
+
+            // Parse decimal accepting both comma and dot (e.g. "61,5" -> 61.5)
+            function parseDecimal(raw, min, max) {
+                if (raw === null || raw === undefined) return 0;
+                var cleaned = String(raw).trim().replace(",", ".");
+                var num = parseFloat(cleaned);
+                if (isNaN(num) || num < min) num = min;
+                if (num > max) num = max;
+                return num;
+            }
+
+            // Read numeric input by ID safely
+            function readNum(id, min, max) {
+                var el = document.getElementById(id);
+                if (!el) return 0;
+                return parseDecimal(el.value, min, max);
+            }
+
+            // Read checkbox state
+            function isChecked(id) {
+                var el = document.getElementById(id);
+                return el ? Boolean(el.checked) : false;
+            }
+
+            // Read selected radio button value
+            function readRadio(name) {
+                var checked = document.querySelector('input[name="' + name + '"]:checked');
+                return checked ? checked.value : "0";
+            }
+
+            // Format number with Spanish comma decimal (e.g. 39.65 -> "39,65")
+            function fmtComma(num, decimals) {
+                var fixed = num.toFixed(decimals);
+                return fixed.replace(".", ",");
+            }
+
+            // Format clean integer or up to 2 decimals with comma
+            function fmtClean(num) {
+                if (Math.abs(num - Math.round(num)) < 0.0001) {
+                    return String(Math.round(num));
+                }
+                return fmtComma(num, 2);
+            }
+
+            // Set element text safely
+            function setText(id, text) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = text;
+            }
+
+            // Switch visible section tab
+            function switchTab(tabId) {
+                var tabs = ["sec2", "sec3", "sec4", "sec5"];
+                for (var i = 0; i < tabs.length; i++) {
+                    var key = tabs[i];
+                    var panel = document.getElementById("panel-" + key);
+                    var btn = document.querySelector('.tab-btn[data-tab="' + key + '"]');
+                    var badge = document.getElementById("tab-badge-" + key);
+                    if (!panel || !btn) continue;
+
+                    if (key === tabId) {
+                        panel.classList.remove("hidden");
+                        btn.classList.add("bg-sep-navy", "text-white", "shadow-sm");
+                        btn.classList.remove("text-slate-600", "hover:bg-slate-100");
+                        if (badge) {
+                            badge.classList.add("bg-white/20", "text-white");
+                            badge.classList.remove("bg-slate-200", "text-slate-700");
+                        }
+                    } else {
+                        panel.classList.add("hidden");
+                        btn.classList.remove("bg-sep-navy", "text-white", "shadow-sm");
+                        btn.classList.add("text-slate-600", "hover:bg-slate-100");
+                        if (badge) {
+                            badge.classList.remove("bg-white/20", "text-white");
+                            badge.classList.add("bg-slate-200", "text-slate-700");
+                        }
+                    }
+                }
+            }
+
+            // Update Section III N° 1 input visibility
+            function syncSec3ModeUI() {
+                var mode = readRadio("s3_r1_mode");
+                var left2026 = isChecked("s3_r1_left2026");
+                var boxHoja = document.getElementById("s3-box-hoja");
+                var boxPond = document.getElementById("s3-box-ponderado");
+                var wrap2026 = document.getElementById("wrap-g2026");
+                var inp2026 = document.getElementById("s3_r1_g2026");
+
+                if (mode === "hoja") {
+                    if (boxHoja) boxHoja.classList.remove("hidden");
+                    if (boxPond) boxPond.classList.add("hidden");
+                } else {
+                    if (boxHoja) boxHoja.classList.add("hidden");
+                    if (boxPond) boxPond.classList.remove("hidden");
+                    if (wrap2026) wrap2026.style.opacity = left2026 ? "0.45" : "1";
+                    if (inp2026) inp2026.disabled = left2026;
+                }
+            }
+
+            // UNIFIED REAL-TIME CALCULATION ENGINE
+            function recalculateAll() {
+                syncSec3ModeUI();
+
+                // --- SECCIÓN II: ESTUDIOS Y TÍTULOS ---
+                var s2_1 = isChecked("s2_r1") ? 5 : 0;
+                var s2_2 = parseDecimal(readRadio("s2_r2"), 0, 20);
+                var s2_3 = Math.min(5, readNum("s2_r3", 0, 50) * 1);
+                var s2_4 = parseDecimal(readRadio("s2_r4"), 0, 20);
+                var s2_5 = Math.min(10, (readNum("s2_r5_dip", 0, 20) * 5) + (readNum("s2_r5_esp", 0, 20) * 10));
+                var s2_6 = parseDecimal(readRadio("s2_r6"), 0, 20);
+                var s2_7 = isChecked("s2_r7") ? 20 : 0;
+
+                setText("badge-s2-r1", fmtClean(s2_1) + " / 5 pts");
+                setText("badge-s2-r2", fmtClean(s2_2) + " / 20 pts");
+                setText("badge-s2-r3", fmtClean(s2_3) + " / 5 pts");
+                setText("badge-s2-r4", fmtClean(s2_4) + " / 20 pts");
+                setText("badge-s2-r5", fmtClean(s2_5) + " / 10 pts");
+                setText("badge-s2-r6", fmtClean(s2_6) + " / 20 pts");
+                setText("badge-s2-r7", fmtClean(s2_7) + " / 20 pts");
+
+                var rawSec2 = s2_1 + s2_2 + s2_3 + s2_4 + s2_5 + s2_6 + s2_7;
+                var sec2Total = Math.min(100, rawSec2);
+
+                var capNote2 = document.getElementById("cap-note-sec2");
+                if (capNote2) {
+                    if (rawSec2 > 100) {
+                        capNote2.classList.remove("hidden");
+                        setText("raw-sec2", fmtClean(rawSec2));
+                    } else {
+                        capNote2.classList.add("hidden");
+                    }
+                }
+
+                // --- SECCIÓN III: CONDICIONES PERSONALES ---
+                var s3Mode = readRadio("s3_r1_mode");
+                var left2026 = isChecked("s3_r1_left2026");
+                var s3_1 = 0;
+
+                if (s3Mode === "hoja") {
+                    var sumHoja =
+                        readNum("s3_r1_i1", 0, 10) +
+                        readNum("s3_r1_i2", 0, 10) +
+                        readNum("s3_r1_i3", 0, 10) +
+                        readNum("s3_r1_i4", 0, 10) +
+                        readNum("s3_r1_i5", 0, 10);
+                    s3_1 = left2026 ? sumHoja * 0.5 : sumHoja;
+                } else {
+                    var scaleEl = document.getElementById("s3_r1_scale");
+                    var scale = scaleEl ? parseDecimal(scaleEl.value, 50, 100) : 100;
+                    var g25 = readNum("s3_r1_g2025", 0, scale);
+                    var g26 = readNum("s3_r1_g2026", 0, scale);
+                    if (left2026) {
+                        s3_1 = ((g25 / scale) * 50) * 0.5;
+                    } else {
+                        var avg = (g25 + g26) / 2;
+                        s3_1 = (avg / scale) * 50;
+                    }
+                }
+                s3_1 = Math.min(50, Math.round(s3_1 * 100) / 100);
+
+                var s3_2 = Math.min(10, (readNum("s3_r2_dep", 0, 50) * 1) + (readNum("s3_r2_nac", 0, 50) * 2));
+                var s3_3 = Math.min(10, readNum("s3_r3", 0, 50) * 2);
+                var s3_4 = Math.min(10, readNum("s3_r4", 0, 50) * 2);
+
+                var alfEl = document.getElementById("s3_r5_alf");
+                var s3_5_alf = alfEl ? parseDecimal(alfEl.value, 0, 20) : 0;
+                var s3_5_vol = isChecked("s3_r5_vol") ? 10 : 0;
+                var s3_5 = Math.min(20, s3_5_alf + s3_5_vol);
+
+                setText("badge-s3-r1", fmtClean(s3_1) + " / 50 pts");
+                setText("badge-s3-r2", fmtClean(s3_2) + " / 10 pts");
+                setText("badge-s3-r3", fmtClean(s3_3) + " / 10 pts");
+                setText("badge-s3-r4", fmtClean(s3_4) + " / 10 pts");
+                setText("badge-s3-r5", fmtClean(s3_5) + " / 20 pts");
+
+                var sec3Total = Math.min(100, Math.round((s3_1 + s3_2 + s3_3 + s3_4 + s3_5) * 100) / 100);
+
+                // --- SECCIÓN IV: TIEMPO DE SERVICIOS EN EL SEP ---
+                var years = readNum("s4_years", 0, 60);
+                var quarters = readNum("s4_quarters", 0, 3);
+                var border = readNum("s4_border", 0, 40);
+                var s4_1 = Math.min(100, (years * 4) + (quarters * 1) + (border * 4));
+
+                setText("badge-s4-r1", fmtClean(s4_1) + " / 100 pts");
+                var sec4Total = s4_1;
+
+                // --- SECCIÓN V: MÉRITOS GENERALES ---
+                var s5_1 = Math.min(12, (readNum("s5_r1_dep", 0, 20) * 3) + (readNum("s5_r1_nac", 0, 20) * 6));
+                var s5_2 = Math.min(21, (readNum("s5_r2_edit", 0, 20) * 7) + (readNum("s5_r2_ined", 0, 20) * 3));
+                var s5_3 = Math.min(5, (isChecked("s5_r3_fund") ? 3 : 0) + (isChecked("s5_r3_dir") ? 2 : 0));
+                var s5_4 = Math.min(10, (isChecked("s5_r4_loc") ? 5 : 0) + (isChecked("s5_r4_nac") ? 10 : 0) + (isChecked("s5_r4_jur") ? 5 : 0));
+                var s5_5 = Math.min(12, (readNum("s5_r5_nac", 0, 10) * 12) + (readNum("s5_r5_dep", 0, 10) * 6) + (readNum("s5_r5_mun", 0, 10) * 4));
+                var s5_6 = Math.min(10, (readNum("s5_r6_ue", 0, 10) * 10) + (readNum("s5_r6_niv", 0, 10) * 5) + (readNum("s5_r6_cur", 0, 20) * 2));
+                var s5_7 = Math.min(30,
+                    (isChecked("s5_r7_2") ? 2 : 0) +
+                    (isChecked("s5_r7_4") ? 4 : 0) +
+                    (isChecked("s5_r7_6") ? 6 : 0) +
+                    (isChecked("s5_r7_8") ? 8 : 0) +
+                    (isChecked("s5_r7_10") ? 10 : 0));
+
+                setText("badge-s5-r1", fmtClean(s5_1) + " / 12 pts");
+                setText("badge-s5-r2", fmtClean(s5_2) + " / 21 pts");
+                setText("badge-s5-r3", fmtClean(s5_3) + " / 5 pts");
+                setText("badge-s5-r4", fmtClean(s5_4) + " / 10 pts");
+                setText("badge-s5-r5", fmtClean(s5_5) + " / 12 pts");
+                setText("badge-s5-r6", fmtClean(s5_6) + " / 10 pts");
+                setText("badge-s5-r7", fmtClean(s5_7) + " / 30 pts");
+
+                var sec5Total = Math.min(100, s5_1 + s5_2 + s5_3 + s5_4 + s5_5 + s5_6 + s5_7);
+
+                // --- SECCIÓN VI: DEMÉRITOS ---
+                var demeritsTotal =
+                    readNum("dem_1", 0, 100) +
+                    readNum("dem_2", 0, 100) +
+                    readNum("dem_3", 0, 100) +
+                    readNum("dem_4", 0, 100) +
+                    readNum("dem_5", 0, 100);
+
+                // --- TOTAL MÉRITOS (SOBRE 400) ---
+                var meritsGross = sec2Total + sec3Total + sec4Total + sec5Total;
+                var meritsNet = Math.max(0, Math.round((meritsGross - demeritsTotal) * 100) / 100);
+
+                // --- CÁLCULO PONDERADO (65% EXAMEN + 35% MÉRITOS) ---
+                var examRaw = readNum("input-examen", 0, 100);
+                var examWeighted = Math.round((examRaw * 0.65) * 100) / 100;
+
+                var meritsPct = Math.round(((meritsNet / 400) * 100) * 100) / 100;
+                var meritsWeighted = Math.round(((meritsNet / 400) * 35) * 100) / 100;
+
+                var finalGrade = Math.round((examWeighted + meritsWeighted) * 100) / 100;
+
+                // Update Sticky Header
+                setText("hdr-sec2", fmtClean(sec2Total));
+                setText("hdr-sec3", fmtClean(sec3Total));
+                setText("hdr-sec4", fmtClean(sec4Total));
+                setText("hdr-sec5", fmtClean(sec5Total));
+                setText("hdr-demerits", "-" + fmtClean(demeritsTotal));
+                setText("hdr-merits-total", fmtClean(meritsNet));
+                setText("hdr-final-grade", fmtComma(finalGrade, 2));
+
+                // Update Tab Badges & Section Headers
+                setText("tab-badge-sec2", fmtClean(sec2Total) + "/100");
+                setText("tab-badge-sec3", fmtClean(sec3Total) + "/100");
+                setText("tab-badge-sec4", fmtClean(sec4Total) + "/100");
+                setText("tab-badge-sec5", fmtClean(sec5Total) + "/100");
+
+                setText("sub-sec2", fmtClean(sec2Total));
+                setText("sub-sec3", fmtClean(sec3Total));
+                setText("sub-sec4", fmtClean(sec4Total));
+                setText("sub-sec5", fmtClean(sec5Total));
+                setText("sub-demerits", fmtClean(demeritsTotal));
+
+                // Update Bottom Summary Table
+                setText("sum-tbl-sec2", fmtClean(sec2Total) + " pts");
+                setText("sum-tbl-sec3", fmtClean(sec3Total) + " pts");
+                setText("sum-tbl-sec4", fmtClean(sec4Total) + " pts");
+                setText("sum-tbl-sec5", fmtClean(sec5Total) + " pts");
+                setText("sum-tbl-demerits", "-" + fmtClean(demeritsTotal) + " pts");
+                setText("sum-tbl-merits", fmtClean(meritsNet) + " / 400 pts");
+
+                // Update Weighted Final Grade Card
+                setText("exam-inline-weighted", fmtComma(examWeighted, 2));
+                setText("calc-exam-raw", fmtClean(examRaw));
+                setText("calc-exam-formula", fmtClean(examRaw) + " × 0,65 = " + fmtComma(examWeighted, 2) + " puntos");
+
+                setText("calc-merits-raw", fmtClean(meritsNet) + " / 400");
+                setText("calc-merits-pct", fmtComma(meritsPct, 2) + "%");
+                setText("calc-merits-formula", "(" + fmtClean(meritsNet) + " ÷ 400) × 35 = " + fmtComma(meritsWeighted, 2) + " puntos");
+
+                setText("tbl-weighted-exam", fmtComma(examWeighted, 2));
+                setText("tbl-weighted-merits", fmtComma(meritsWeighted, 2));
+                setText("tbl-weighted-total", fmtComma(finalGrade, 2));
+
+                setText("banner-final-score", fmtComma(finalGrade, 2));
+                setText("banner-final-text", fmtComma(finalGrade, 2));
+            }
+
+            // Reset every input to 0
+            function resetAll() {
+                var numInputs = document.querySelectorAll('input[type="number"]');
+                for (var i = 0; i < numInputs.length; i++) {
+                    numInputs[i].value = "0";
+                }
+                var checkboxes = document.querySelectorAll('input[type="checkbox"]');
+                for (var j = 0; j < checkboxes.length; j++) {
+                    checkboxes[j].checked = false;
+                }
+                var zeroRadios = document.querySelectorAll('input[type="radio"][value="0"]');
+                for (var k = 0; k < zeroRadios.length; k++) {
+                    zeroRadios[k].checked = true;
+                }
+                var modeHoja = document.querySelector('input[name="s3_r1_mode"][value="hoja"]');
+                if (modeHoja) modeHoja.checked = true;
+
+                var scaleEl = document.getElementById("s3_r1_scale");
+                if (scaleEl) scaleEl.value = "100";
+
+                var alfEl = document.getElementById("s3_r5_alf");
+                if (alfEl) alfEl.value = "0";
+
+                var nameEl = document.getElementById("input-nombre");
+                if (nameEl) nameEl.value = "";
+
+                var examEl = document.getElementById("input-examen");
+                if (examEl) examEl.value = "0";
+
+                recalculateAll();
+            }
+
+            // Load official verification example: Exam = 61 (39,65) + Merits = 293/400 (25,64) => 65,29 / 100
+            function loadExample() {
+                resetAll();
+
+                var nameEl = document.getElementById("input-nombre");
+                if (nameEl) nameEl.value = "Postulante Ejemplo SEP";
+
+                var examEl = document.getElementById("input-examen");
+                if (examEl) examEl.value = "61";
+
+                // Section II = 80 pts (5 + 20 + 5 + 20 + 10 + 20)
+                document.getElementById("s2_r1").checked = true;
+                document.querySelector('input[name="s2_r2"][value="20"]').checked = true;
+                document.getElementById("s2_r3").value = "5";
+                document.querySelector('input[name="s2_r4"][value="20"]').checked = true;
+                document.getElementById("s2_r5_esp").value = "1";
+                document.querySelector('input[name="s2_r6"][value="20"]').checked = true;
+
+                // Section III = 74 pts (Hoja Concepto 50 + Req2 6 + Req3 4 + Req4 4 + Req5 10)
+                document.getElementById("s3_r1_i1").value = "10";
+                document.getElementById("s3_r1_i2").value = "10";
+                document.getElementById("s3_r1_i3").value = "10";
+                document.getElementById("s3_r1_i4").value = "10";
+                document.getElementById("s3_r1_i5").value = "10";
+                document.getElementById("s3_r2_nac").value = "3";
+                document.getElementById("s3_r3").value = "2";
+                document.getElementById("s3_r4").value = "2";
+                document.getElementById("s3_r5_alf").value = "10";
+
+                // Section IV = 80 pts (20 years * 4 pts)
+                document.getElementById("s4_years").value = "20";
+
+                // Section V = 59 pts (Req1 12 + Req2 21 + Req3 5 + Req4 5 + Req5 12 + Req7 4)
+                document.getElementById("s5_r1_nac").value = "2";
+                document.getElementById("s5_r2_edit").value = "3";
+                document.getElementById("s5_r3_fund").checked = true;
+                document.getElementById("s5_r3_dir").checked = true;
+                document.getElementById("s5_r4_jur").checked = true;
+                document.getElementById("s5_r5_nac").value = "1";
+                document.getElementById("s5_r7_4").checked = true;
+
+                // Total Merits = 80 + 74 + 80 + 59 = 293 / 400
+                recalculateAll();
+            }
+
+            // Browser persistence (localStorage)
+            var STORAGE_KEY = "calculadora_meritos_sep_v1";
+
+            function showToast(message, isError) {
+                var toast = document.getElementById("save-toast");
+                if (!toast) return;
+                toast.textContent = message;
+                toast.classList.toggle("bg-rose-700", Boolean(isError));
+                toast.classList.toggle("bg-emerald-700", !isError);
+                toast.classList.remove("opacity-0", "pointer-events-none");
+                clearTimeout(showToast._timer);
+                showToast._timer = setTimeout(function () {
+                    toast.classList.add("opacity-0", "pointer-events-none");
+                }, 2500);
+            }
+
+            function saveState() {
+                var data = { fields: {}, radios: {}, savedAt: new Date().toISOString() };
+                var controls = document.querySelectorAll("input, select");
+                for (var i = 0; i < controls.length; i++) {
+                    var el = controls[i];
+                    if (el.type === "radio") {
+                        if (el.checked) data.radios[el.name] = el.value;
+                    } else if (el.id) {
+                        data.fields[el.id] = el.type === "checkbox" ? el.checked : el.value;
+                    }
+                }
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    showToast("Datos guardados en este navegador (" + new Date().toLocaleString("es-BO") + ")");
+                } catch (e) {
+                    showToast("No se pudo guardar: el navegador bloquea el almacenamiento local.", true);
+                }
+            }
+
+            function restoreState() {
+                var data;
+                try {
+                    data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+                } catch (e) {
+                    return false;
+                }
+                if (!data || !data.fields) return false;
+
+                for (var id in data.fields) {
+                    var el = document.getElementById(id);
+                    if (!el) continue;
+                    if (el.type === "checkbox") el.checked = Boolean(data.fields[id]);
+                    else el.value = data.fields[id];
+                }
+                for (var name in data.radios) {
+                    var radio = document.querySelector('input[type="radio"][name="' + name + '"][value="' + data.radios[name] + '"]');
+                    if (radio) radio.checked = true;
+                }
+                if (data.savedAt) {
+                    showToast("Datos recuperados del guardado del " + new Date(data.savedAt).toLocaleString("es-BO"));
+                }
+                return true;
+            }
+
+            // Attach global listeners safely
+            document.addEventListener("DOMContentLoaded", function () {
+                // Global input & change delegation for every control
+                document.addEventListener("input", recalculateAll);
+                document.addEventListener("change", recalculateAll);
+
+                // Tab buttons
+                var tabBtns = document.querySelectorAll(".tab-btn");
+                for (var i = 0; i < tabBtns.length; i++) {
+                    tabBtns[i].addEventListener("click", function () {
+                        var target = this.getAttribute("data-tab");
+                        if (target) switchTab(target);
+                    });
+                }
+
+                // Header section cards navigation
+                var navCards = document.querySelectorAll(".nav-card");
+                for (var j = 0; j < navCards.length; j++) {
+                    navCards[j].addEventListener("click", function () {
+                        var target = this.getAttribute("data-nav");
+                        if (target) switchTab(target);
+                    });
+                }
+
+                // Criteria toggle buttons
+                var critBtns = document.querySelectorAll(".crit-toggle");
+                for (var k = 0; k < critBtns.length; k++) {
+                    critBtns[k].addEventListener("click", function () {
+                        var critId = this.getAttribute("data-crit");
+                        var drawer = critId ? document.getElementById(critId) : null;
+                        if (drawer) drawer.classList.toggle("hidden");
+                    });
+                }
+
+                // Demerits header toggle
+                var demHeader = document.getElementById("demeritos-header");
+                if (demHeader) {
+                    demHeader.addEventListener("click", function () {
+                        var body = document.getElementById("demeritos-body");
+                        var chev = document.getElementById("demeritos-chevron");
+                        if (body) body.classList.toggle("hidden");
+                        if (chev) chev.classList.toggle("rotate-180");
+                    });
+                }
+
+                // Sticky header demerit card jump
+                var hdrDemCard = document.getElementById("hdr-demerit-card");
+                if (hdrDemCard) {
+                    hdrDemCard.addEventListener("click", function () {
+                        var body = document.getElementById("demeritos-body");
+                        var chev = document.getElementById("demeritos-chevron");
+                        if (body && body.classList.contains("hidden")) {
+                            body.classList.remove("hidden");
+                            if (chev) chev.classList.add("rotate-180");
+                        }
+                        var sec = document.getElementById("section-demeritos");
+                        if (sec) sec.scrollIntoView({ behavior: "smooth" });
+                    });
+                }
+
+                // Action buttons
+                var btnExample = document.getElementById("btn-load-example");
+                if (btnExample) btnExample.addEventListener("click", loadExample);
+
+                var btnReset = document.getElementById("btn-reset-all");
+                if (btnReset) btnReset.addEventListener("click", resetAll);
+
+                var btnPrint = document.getElementById("btn-print");
+                if (btnPrint) btnPrint.addEventListener("click", function () { window.print(); });
+
+                var btnSave = document.getElementById("btn-save");
+                if (btnSave) btnSave.addEventListener("click", saveState);
+
+                // Restore saved data (if any), then initial calculation
+                restoreState();
+                recalculateAll();
+            });
+        })();
+    </script>
+</body>
+</html>
